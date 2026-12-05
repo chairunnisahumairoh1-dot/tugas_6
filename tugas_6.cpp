@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -8,7 +9,6 @@ using namespace std;
 long long inputAngka(string pesan, long long minimum, long long maksimum) {
     string teks;
     long long angka;
-    char sisa;
 
     while (true) {
         cout << pesan;
@@ -16,8 +16,10 @@ long long inputAngka(string pesan, long long minimum, long long maksimum) {
 
         stringstream ss(teks);
 
-        if (ss >> angka && !(ss >> sisa)) {
-            if (angka >= minimum && angka <= maksimum) {
+        if (ss >> angka) {
+            ss >> ws;
+
+            if (ss.eof() && angka >= minimum && angka <= maksimum) {
                 return angka;
             }
         }
@@ -84,13 +86,13 @@ void petunjukPenggunaan() {
     cout << "3. Masukkan nama dan umur setiap penumpang.\n";
     cout << "4. Masukkan batas anggaran.\n";
     cout << "5. Lakukan pembayaran.\n";
-    cout << "6. Program menghitung kembalian.\n";
+    cout << "6. Program menghitung kekurangan dan kembalian.\n";
 }
 
 // Fungsi menampilkan data penumpang
 void tampilkanPenumpang(
-    vector<string> nama,
-    vector<int> umur
+    const vector<string>& nama,
+    const vector<int>& umur
 ) {
     cout << "\n========== DATA PENUMPANG ==========\n";
     cout << "No\tNama\t\tUmur\n";
@@ -118,16 +120,16 @@ void prosesPembayaran(long long total) {
 
         if (bayar < total) {
             cout << "\nUang kamu masih kurang!\n";
-            cout << "Kekurangan: Rp" << total - bayar << endl;
-            cout << "Silakan masukkan jumlah pembayaran yang cukup.\n";
+            cout << "Kekurangan uang: Rp" << total - bayar << endl;
+            cout << "Silakan masukkan jumlah pembayaran lagi.\n";
         }
 
     } while (bayar < total);
 
-    cout << "\nPembayaran berhasil!\n";
-    cout << "Uang dibayarkan : Rp" << bayar << endl;
-    cout << "Total pembayaran: Rp" << total << endl;
-    cout << "Uang kembalian  : Rp" << bayar - total << endl;
+    cout << "\n========== PEMBAYARAN BERHASIL ==========\n";
+    cout << "Total pembayaran : Rp" << total << endl;
+    cout << "Uang dibayarkan  : Rp" << bayar << endl;
+    cout << "Uang kembalian   : Rp" << bayar - total << endl;
 }
 
 // Fungsi menampilkan riwayat transaksi
@@ -192,7 +194,7 @@ int main() {
             1, 1000000
         );
 
-        // Menyimpan nama dan umur setiap penumpang
+        // Input nama dan umur penumpang
         vector<string> nama;
         vector<int> umur;
 
@@ -215,19 +217,24 @@ int main() {
         // Menampilkan data penumpang
         tampilkanPenumpang(nama, umur);
 
-        // Menghitung pembayaran
+        // Menghitung harga tiket dan bahan bakar
         long long subtotal = harga * jumlah;
+
         long long biayaBahanBakar =
             BIAYA_BAHAN_BAKAR * jumlah;
 
+        long long totalSebelumDiskon =
+            subtotal + biayaBahanBakar;
+
+        // Menghitung diskon 1%
         long long diskon = 0;
 
-        if (subtotal > 100000) {
-            diskon = subtotal * 1 / 100;
+        if (totalSebelumDiskon > 100000) {
+            diskon = totalSebelumDiskon * 1 / 100;
         }
 
-        long long total =
-            subtotal + biayaBahanBakar - diskon;
+        // Menghitung total akhir
+        long long total = totalSebelumDiskon - diskon;
 
         // Menampilkan ringkasan pemesanan
         cout << "\n====================================\n";
@@ -235,18 +242,19 @@ int main() {
         cout << "          BOOKING SUMMARY\n";
         cout << "====================================\n";
 
-        cout << "Tujuan perjalanan : " << tujuan << endl;
-        cout << "Harga tiket       : Rp" << harga << endl;
-        cout << "Jumlah penumpang  : " << jumlah << endl;
-        cout << "Subtotal tiket    : Rp" << subtotal << endl;
-        cout << "Biaya bahan bakar : Rp" << biayaBahanBakar << endl;
-        cout << "Diskon 1%         : Rp" << diskon << endl;
+        cout << "Tujuan perjalanan   : " << tujuan << endl;
+        cout << "Harga tiket         : Rp" << harga << endl;
+        cout << "Jumlah penumpang    : " << jumlah << endl;
+        cout << "Subtotal tiket      : Rp" << subtotal << endl;
+        cout << "Biaya bahan bakar   : Rp" << biayaBahanBakar << endl;
+        cout << "Total sebelum diskon: Rp" << totalSebelumDiskon << endl;
+        cout << "Diskon 1%           : Rp" << diskon << endl;
 
         cout << "------------------------------------\n";
-        cout << "TOTAL PEMBAYARAN  : Rp" << total << endl;
+        cout << "TOTAL PEMBAYARAN    : Rp" << total << endl;
         cout << "====================================\n";
 
-        // Perbandingan anggaran
+        // Membandingkan batas anggaran
         long long anggaran = inputAngka(
             "\nMasukkan batas anggaran kamu: Rp",
             1,
@@ -265,7 +273,7 @@ int main() {
             cout << "Kekurangan anggaran: Rp" << total - anggaran << endl;
         }
 
-        // Pembayaran
+        // Proses pembayaran
         prosesPembayaran(total);
 
         // Menyimpan transaksi
